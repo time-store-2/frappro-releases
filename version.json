@@ -1,15 +1,15 @@
 {
-  "version": "1.0.0-beta.6",
+  "version": "1.0.0-beta.7",
   "page": "https://time-store-2.github.io/frappro-releases/",
   "notes": {
-    "fr": "Nouveautés : affichage façon TyprX (mot entier surligné, champ de saisie séparé, correction obligatoire ; désactivable dans Paramètres), 52 livres libres, dictionnaire anglais-français de 3000 mots, comptes en ligne.",
-    "en": "New: TyprX-style display (whole word highlighted, separate input field, mandatory correction; can be turned off in Settings), 52 free books, 3000-word English-French dictionary, online accounts.",
-    "es": "Novedades: visualización estilo TyprX (palabra entera resaltada, campo de escritura separado, corrección obligatoria; desactivable en Ajustes), 52 libros libres, diccionario inglés-francés de 3000 palabras, cuentas en línea."
+    "fr": "Nouveauté : sauvegarde en ligne chiffrée (Réglages › Mes données). Une phrase de 12 mots permet de retrouver ses données sur un autre ordinateur, depuis l'écran d'accueil.",
+    "en": "New: encrypted online backup (Settings › My data). A 12-word phrase lets you get your data back on another computer, from the home screen.",
+    "es": "Novedad: copia de seguridad en línea cifrada (Ajustes › Mis datos). Una frase de 12 palabras permite recuperar tus datos en otro ordenador, desde la pantalla de inicio."
   },
   "files": {
-    "deb": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.6/FrapPro_1.0.0-beta.6_amd64.deb",
-    "appimage": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.6/FrapPro-1.0.0-beta.6-x86_64.AppImage",
-    "windows": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.6/FrapPro-Setup-1.0.0-beta.6.exe",
-    "macos": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.6/FrapPro-1.0.0-beta.6.dmg"
+    "deb": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.7/FrapPro_1.0.0-beta.7_amd64.deb",
+    "appimage": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.7/FrapPro-1.0.0-beta.7-x86_64.AppImage",
+    "windows": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.7/FrapPro-Setup-1.0.0-beta.7.exe",
+    "macos": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.7/FrapPro-1.0.0-beta.7.dmg"
   }
 }
