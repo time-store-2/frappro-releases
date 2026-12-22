@@ -1,0 +1,230 @@
+<!doctype html>
+<!--
+  PAGE D'ADMINISTRATION DES COMPTES FRAPPRO
+  Publiée par tool/packaging/publish_release.sh dans le dépôt public des
+  installateurs (GitHub Pages) : …/frappro-releases/admin.html
+  Les deux valeurs https://btlgaktkugquzbixgtkw.supabase.co et eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ0bGdha3RrdWdxdXpiaXhndGt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NDI5ODgsImV4cCI6MjExMzUxODk4OH0.AfDp1jNQyn95kr6mgpeJnaMUi093wDnfK8Cxn9vmjdw sont remplacées à
+  la publication (fichier ~/.frappro-online sur ti, voir docs/en-ligne.md).
+  Connexion : e-mail + mot de passe de l'administrateur Supabase
+  (Authentication › Users), e-mail listé dans la table frappro_admins.
+  Aucune bibliothèque : appels directs à l'API de Supabase (fetch).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>FrapPro Administration</title>
+<style>
+  :root {
+    --bg: #f5f6fa; --card: #ffffff; --text: #1d2130; --muted: #646b80; --line: #e2e5ee;
+    --primary: #2f6fde; --ok: #1f9d55; --warn: #c98a00; --bad: #d23c3c; --chip: #eef1f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11131a; --card: #1a1d27; --text: #e8eaf2; --muted: #9aa1b5; --line: #2b2f3d;
+      --primary: #6a9bff; --ok: #44c27a; --warn: #e3b341; --bad: #ff6b6b; --chip: #242836;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11131a; --card: #1a1d27; --text: #e8eaf2; --muted: #9aa1b5; --line: #2b2f3d;
+    --primary: #6a9bff; --ok: #44c27a; --warn: #e3b341; --bad: #ff6b6b; --chip: #242836;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  form.login { max-width: 380px; margin: 60px auto; display: grid; gap: 12px; }
+  input, select { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); width: 100%; }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer; background: var(--primary); color: #fff; font-weight: 600; }
+  button.ghost { background: var(--chip); color: var(--text); }
+  button.bad { background: var(--bad); }
+  button.small { padding: 6px 10px; font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 12px; }
+  .bar input { flex: 1 1 220px; width: auto; }
+  .bar select { flex: 0 0 auto; width: auto; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .stat { background: var(--chip); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+  .stat b { font-size: 18px; margin-right: 4px; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+  td.actions { white-space: nowrap; display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  .active { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+  .blocked { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+  .deleted { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+  .err { color: var(--bad); min-height: 1.2em; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <form class="card login" id="login">
+    <h1>FrapPro · Administration</h1>
+    <p class="muted">Connectez-vous avec le compte administrateur.</p>
+    <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+    <input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
+    <button type="submit">Se connecter</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+
+  <section id="app" hidden>
+    <div class="head">
+      <div>
+        <h1>Utilisateurs de FrapPro</h1>
+        <div class="muted" id="who"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="ghost" id="reload">Actualiser</button>
+        <button class="ghost" id="logout">Se déconnecter</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <input id="search" type="search" placeholder="Chercher un nom ou un e-mail">
+      <select id="filter">
+        <option value="all">Tous</option>
+        <option value="active">Actifs</option>
+        <option value="blocked">Bloqués</option>
+        <option value="deleted">Supprimés</option>
+      </select>
+      <!-- Liste des utilisateurs en fichier (Excel, LibreOffice, Google Sheets) -->
+      <button id="export" class="small" type="button">Télécharger la liste (CSV)</button>
+    </div>
+    <div class="err" id="appErr"></div>
+    <div class="card table">
+      <table>
+        <thead><tr><th>Nom</th><th>E-mail</th><th>Système</th><th>Version</th><th>Inscrit</th><th>Dernière ouverture</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:13px;margin-top:12px">
+      <b>Bloquer</b> : l'app se verrouille à la prochaine ouverture (réversible).
+      <b>Supprimer</b> : verrouille aussi ; l'e-mail ne peut plus se réinscrire (réversible avec « Restaurer »).
+      <b>Effacer</b> : détruit la ligne pour de bon (droit à l'effacement) ; l'app reste verrouillée.
+    </p>
+  </section>
+</main>
+<script>
+// Remplacés à la publication (publish_release.sh)
+const URL_ = "https://btlgaktkugquzbixgtkw.supabase.co";
+const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ0bGdha3RrdWdxdXpiaXhndGt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NDI5ODgsImV4cCI6MjExMzUxODk4OH0.AfDp1jNQyn95kr6mgpeJnaMUi093wDnfK8Cxn9vmjdw";
+const $ = (id) => document.getElementById(id);
+let users = [];
+
+// Session (sessionStorage : oubliée à la fermeture de l'onglet)
+function getSession() { try { return JSON.parse(sessionStorage.getItem("frappro_admin") || "null"); } catch { return null; } }
+function setSession(s) { try { s ? sessionStorage.setItem("frappro_admin", JSON.stringify(s)) : sessionStorage.removeItem("frappro_admin"); } catch {} }
+
+async function auth(grant, body) {
+  const r = await fetch(`${URL_}/auth/v1/token?grant_type=${grant}`, {
+    method: "POST", headers: { apikey: ANON, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error_description || j.msg || "Connexion refusée");
+  return { token: j.access_token, refresh: j.refresh_token, until: Date.now() + (j.expires_in - 60) * 1000, email: j.user?.email };
+}
+
+async function token() {
+  let s = getSession();
+  if (!s) throw new Error("non connecté");
+  if (Date.now() > s.until) { s = await auth("refresh_token", { refresh_token: s.refresh }); setSession(s); }
+  return s.token;
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(`${URL_}/rest/v1/${path}`, {
+    ...opts,
+    headers: { apikey: ANON, Authorization: `Bearer ${await token()}`, "Content-Type": "application/json", Prefer: "return=representation", ...(opts.headers || {}) },
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(text || r.statusText);
+  return text ? JSON.parse(text) : null;
+}
+
+const fmt = (d) => d ? new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LABEL = { active: "Actif", blocked: "Bloqué", deleted: "Supprimé" };
+
+function render() {
+  const q = $("search").value.trim().toLowerCase(), f = $("filter").value;
+  const list = users.filter((u) => (f === "all" || u.status === f) && (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
+  const n = (s) => users.filter((u) => u.status === s).length;
+  $("stats").innerHTML = `<span class="stat"><b>${users.length}</b>au total</span><span class="stat"><b>${n("active")}</b>actifs</span><span class="stat"><b>${n("blocked")}</b>bloqués</span><span class="stat"><b>${n("deleted")}</b>supprimés</span>`;
+  $("rows").innerHTML = list.map((u) => `
+    <tr>
+      <td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.platform)}</td><td>${esc(u.app_version)}</td>
+      <td>${fmt(u.created_at)}</td><td>${fmt(u.last_seen)}</td>
+      <td><span class="pill ${u.status}">${LABEL[u.status] || u.status}</span></td>
+      <td class="actions">
+        ${u.status === "active" ? `<button class="small ghost" data-act="blocked" data-id="${u.install_id}">Bloquer</button>` : `<button class="small" data-act="active" data-id="${u.install_id}">${u.status === "blocked" ? "Débloquer" : "Restaurer"}</button>`}
+        ${u.status !== "deleted" ? `<button class="small bad" data-act="deleted" data-id="${u.install_id}">Supprimer</button>` : ""}
+        <button class="small ghost" data-act="erase" data-id="${u.install_id}">Effacer</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="8" class="muted">Personne pour l'instant.</td></tr>`;
+}
+
+// Exporte TOUS les utilisateurs (pas seulement le filtre affiché) en CSV :
+// séparateur « ; » et BOM UTF-8 pour qu'Excel en français l'ouvre
+// directement avec les accents.
+$("export").addEventListener("click", () => {
+  const cols = [["Nom", "name"], ["E-mail", "email"], ["Système", "platform"], ["Version", "app_version"],
+    ["Inscrit", "created_at"], ["Dernière ouverture", "last_seen"], ["Statut", "status"], ["Note", "note"]];
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [cols.map((c) => cell(c[0])).join(";"),
+    ...users.map((u) => cols.map(([, k]) => cell(k === "status" ? (LABEL[u.status] || u.status) : u[k])).join(";"))];
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `frappro-utilisateurs-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+async function load() {
+  $("appErr").textContent = "";
+  try { users = await api("frappro_users?select=*&order=created_at.desc"); render(); }
+  catch (e) { $("appErr").textContent = "Lecture impossible : " + e.message; }
+}
+
+$("rows").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button[data-act]"); if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act, u = users.find((x) => x.install_id === id);
+  try {
+    if (act === "erase") {
+      if (!confirm(`Effacer définitivement ${u.name} (${u.email}) ?`)) return;
+      await api(`frappro_users?install_id=eq.${id}`, { method: "DELETE" });
+    } else {
+      if (act === "deleted" && !confirm(`Supprimer le compte de ${u.name} ?`)) return;
+      await api(`frappro_users?install_id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ status: act }) });
+    }
+    await load();
+  } catch (e) { $("appErr").textContent = "Action impossible : " + e.message; }
+});
+
+function show(logged) {
+  $("login").hidden = logged; $("app").hidden = !logged;
+  if (logged) { $("who").textContent = "Connecté : " + (getSession()?.email || ""); load(); }
+}
+
+$("login").addEventListener("submit", async (ev) => {
+  ev.preventDefault(); $("loginErr").textContent = "";
+  try { setSession(await auth("password", { email: $("email").value, password: $("password").value })); show(true); }
+  catch (e) { $("loginErr").textContent = e.message; }
+});
+$("logout").onclick = () => { setSession(null); show(false); };
+$("reload").onclick = load;
+$("search").oninput = render;
+$("filter").onchange = render;
+
+if (URL_.startsWith("__")) {
+  $("loginErr").textContent = "Page non configurée (voir docs/en-ligne.md).";
+} else { show(!!getSession()); }
+</script>
+</body>
+</html>
