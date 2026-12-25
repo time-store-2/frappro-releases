@@ -1,12 +1,12 @@
 <!doctype html>
 <!--
-  PAGE D'ADMINISTRATION DES COMPTES FRAPPRO
+  PAGE D'ADMINISTRATION DES COMPTES DACTIKO
   Publiée par tool/packaging/publish_release.sh dans le dépôt public des
-  installateurs (GitHub Pages) : …/frappro-releases/admin.html
+  installateurs (GitHub Pages) : …/dactiko-releases/admin.html
   Les deux valeurs https://btlgaktkugquzbixgtkw.supabase.co et eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ0bGdha3RrdWdxdXpiaXhndGt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NDI5ODgsImV4cCI6MjExMzUxODk4OH0.AfDp1jNQyn95kr6mgpeJnaMUi093wDnfK8Cxn9vmjdw sont remplacées à
-  la publication (fichier ~/.frappro-online sur ti, voir docs/en-ligne.md).
+  la publication (fichier ~/.dactiko-online sur ti, voir docs/en-ligne.md).
   Connexion : e-mail + mot de passe de l'administrateur Supabase
-  (Authentication › Users), e-mail listé dans la table frappro_admins.
+  (Authentication › Users), e-mail listé dans la table dactiko_admins.
   Aucune bibliothèque : appels directs à l'API de Supabase (fetch).
 -->
 <html lang="fr">
@@ -14,7 +14,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>FrapPro Administration</title>
+<title>Dactiko Administration</title>
 <style>
   :root {
     --bg: #f5f6fa; --card: #ffffff; --text: #1d2130; --muted: #646b80; --line: #e2e5ee;
@@ -65,7 +65,7 @@
 <body>
 <main>
   <form class="card login" id="login">
-    <h1>FrapPro · Administration</h1>
+    <h1>Dactiko · Administration</h1>
     <p class="muted">Connectez-vous avec le compte administrateur.</p>
     <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
     <input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
@@ -76,7 +76,7 @@
   <section id="app" hidden>
     <div class="head">
       <div>
-        <h1>Utilisateurs de FrapPro</h1>
+        <h1>Utilisateurs de Dactiko</h1>
         <div class="muted" id="who"></div>
       </div>
       <div style="display:flex;gap:8px">
@@ -118,8 +118,8 @@ const $ = (id) => document.getElementById(id);
 let users = [];
 
 // Session (sessionStorage : oubliée à la fermeture de l'onglet)
-function getSession() { try { return JSON.parse(sessionStorage.getItem("frappro_admin") || "null"); } catch { return null; } }
-function setSession(s) { try { s ? sessionStorage.setItem("frappro_admin", JSON.stringify(s)) : sessionStorage.removeItem("frappro_admin"); } catch {} }
+function getSession() { try { return JSON.parse(sessionStorage.getItem("dactiko_admin") || "null"); } catch { return null; } }
+function setSession(s) { try { s ? sessionStorage.setItem("dactiko_admin", JSON.stringify(s)) : sessionStorage.removeItem("dactiko_admin"); } catch {} }
 
 async function auth(grant, body) {
   const r = await fetch(`${URL_}/auth/v1/token?grant_type=${grant}`, {
@@ -175,20 +175,26 @@ function render() {
 $("export").addEventListener("click", () => {
   const cols = [["Nom", "name"], ["E-mail", "email"], ["Système", "platform"], ["Version", "app_version"],
     ["Inscrit", "created_at"], ["Dernière ouverture", "last_seen"], ["Statut", "status"], ["Note", "note"]];
-  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  // S32 : une cellule qui commence par = + - @ tabulation ou retour chariot
+  // serait exécutée comme formule par Excel (injection CSV) : on la préfixe d'une apostrophe.
+  const cell = (v) => {
+    let t = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+    return `"${t.replace(/"/g, '""')}"`;
+  };
   const lines = [cols.map((c) => cell(c[0])).join(";"),
     ...users.map((u) => cols.map(([, k]) => cell(k === "status" ? (LABEL[u.status] || u.status) : u[k])).join(";"))];
   const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `frappro-utilisateurs-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `dactiko-utilisateurs-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 });
 
 async function load() {
   $("appErr").textContent = "";
-  try { users = await api("frappro_users?select=*&order=created_at.desc"); render(); }
+  try { users = await api("dactiko_users?select=*&order=created_at.desc"); render(); }
   catch (e) { $("appErr").textContent = "Lecture impossible : " + e.message; }
 }
 
@@ -198,10 +204,10 @@ $("rows").addEventListener("click", async (ev) => {
   try {
     if (act === "erase") {
       if (!confirm(`Effacer définitivement ${u.name} (${u.email}) ?`)) return;
-      await api(`frappro_users?install_id=eq.${id}`, { method: "DELETE" });
+      await api(`dactiko_users?install_id=eq.${id}`, { method: "DELETE" });
     } else {
       if (act === "deleted" && !confirm(`Supprimer le compte de ${u.name} ?`)) return;
-      await api(`frappro_users?install_id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ status: act }) });
+      await api(`dactiko_users?install_id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ status: act }) });
     }
     await load();
   } catch (e) { $("appErr").textContent = "Action impossible : " + e.message; }

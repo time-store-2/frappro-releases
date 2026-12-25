@@ -1,15 +1,15 @@
 {
-  "version": "1.0.0-beta.7",
-  "page": "https://time-store-2.github.io/frappro-releases/",
+  "version": "1.0.0-beta.8",
+  "page": "https://time-store-2.github.io/dactiko-releases/",
   "notes": {
-    "fr": "Nouveauté : sauvegarde en ligne chiffrée (Réglages › Mes données). Une phrase de 12 mots permet de retrouver ses données sur un autre ordinateur, depuis l'écran d'accueil.",
-    "en": "New: encrypted online backup (Settings › My data). A 12-word phrase lets you get your data back on another computer, from the home screen.",
-    "es": "Novedad: copia de seguridad en línea cifrada (Ajustes › Mis datos). Una frase de 12 palabras permite recuperar tus datos en otro ordenador, desde la pantalla de inicio."
+    "fr": "Nouveautés : parrainage (Réglages › Parrainage) : offrez 7 jours d'accès complet à un ami, et gagnez chacun 7 jours de plus à sa première leçon. Et 38 corrections : texte agrandi lisible partout, chrono juste après une pause, badges avec leur progression, guide en pleine largeur, pluriels.",
+    "en": "New: referrals (Settings › Referrals): give a friend 7 days of full access, and you each get 7 more days when they finish their first lesson. Plus 38 fixes: large text readable everywhere, correct timer after a pause, badges show their progress, full-width guide, plurals.",
+    "es": "Novedades: invitaciones (Ajustes › Invitaciones): regale 7 días de acceso completo a un amigo y ganen cada uno 7 días más cuando termine su primera lección. Y 38 correcciones: texto grande legible en todas partes, cronómetro correcto tras una pausa, insignias con su progreso, guía a todo el ancho, plurales."
   },
   "files": {
-    "deb": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.7/FrapPro_1.0.0-beta.7_amd64.deb",
-    "appimage": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.7/FrapPro-1.0.0-beta.7-x86_64.AppImage",
-    "windows": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.7/FrapPro-Setup-1.0.0-beta.7.exe",
-    "macos": "https://github.com/time-store-2/frappro-releases/releases/download/v1.0.0-beta.7/FrapPro-1.0.0-beta.7.dmg"
+    "deb": "https://github.com/time-store-2/dactiko-releases/releases/download/v1.0.0-beta.8/Dactiko_1.0.0-beta.8_amd64.deb",
+    "appimage": "https://github.com/time-store-2/dactiko-releases/releases/download/v1.0.0-beta.8/Dactiko-1.0.0-beta.8-x86_64.AppImage",
+    "windows": "https://github.com/time-store-2/dactiko-releases/releases/download/v1.0.0-beta.8/Dactiko-Setup-1.0.0-beta.8.exe",
+    "macos": "https://github.com/time-store-2/dactiko-releases/releases/download/v1.0.0-beta.8/Dactiko-1.0.0-beta.8.dmg"
   }
 }
